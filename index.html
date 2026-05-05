@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Letter Matching MCQ Game</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(to right, #ffecd2, #fcb69f);
+}
+
+#game { display:none; }
+
+img {
+    width:120px;
+    height:120px;
+    object-fit:contain;
+    border:2px solid black;
+    border-radius:10px;
+    margin:10px;
+    cursor:pointer;
+}
+
+#feedback {
+    font-size:50px;
+    margin-top:10px;
+}
+
+button {
+    padding:10px 20px;
+    font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Choose the Correct Picture</h1>
+
+<!-- START -->
+<div id="start">
+<input id="name" placeholder="Enter Name"><br><br>
+<input id="className" placeholder="Enter Class"><br><br>
+<button onclick="startGame()">Start Game</button>
+</div>
+
+<!-- GAME -->
+<div id="game">
+<h3 id="student"></h3>
+<h2 id="question"></h2>
+<div id="options"></div>
+<div id="feedback"></div>
+</div>
+
+<!-- SCORE -->
+<div id="scoreCard" style="display:none;">
+<h2>🎉 Game Completed 🎉</h2>
+<p id="score"></p>
+</div>
+
+<!-- AUDIO -->
+<audio id="bgm" src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_8b1e1f68a2.mp3" loop></audio>
+<audio id="clap" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9bce6c.mp3"></audio>
+<audio id="wrong" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5a7d0d7a7d.mp3"></audio>
+
+<script>
+
+let questions = [
+{
+letter:"A",
+correct:"apple",
+images:[
+{src:"https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg", name:"apple"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/6/6e/Golde33443.jpg", name:"dog"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg", name:"cat"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/8/8e/Cricket_bat_and_ball.jpg", name:"bat"}
+]
+},
+{
+letter:"B",
+correct:"bat",
+images:[
+{src:"https://upload.wikimedia.org/wikipedia/commons/8/8e/Cricket_bat_and_ball.jpg", name:"bat"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg", name:"apple"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg", name:"cat"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/6/6e/Golde33443.jpg", name:"dog"}
+]
+},
+{
+letter:"C",
+correct:"cat",
+images:[
+{src:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg", name:"cat"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg", name:"apple"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/8/8e/Cricket_bat_and_ball.jpg", name:"bat"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/6/6e/Golde33443.jpg", name:"dog"}
+]
+},
+{
+letter:"D",
+correct:"dog",
+images:[
+{src:"https://upload.wikimedia.org/wikipedia/commons/6/6e/Golde33443.jpg", name:"dog"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/1/15/Red_Apple.jpg", name:"apple"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/3/3a/Cat03.jpg", name:"cat"},
+{src:"https://upload.wikimedia.org/wikipedia/commons/8/8e/Cricket_bat_and_ball.jpg", name:"bat"}
+]
+}
+];
+
+let current = 0;
+let score = 0;
+
+function startGame(){
+document.getElementById("start").style.display="none";
+document.getElementById("game").style.display="block";
+
+let name = document.getElementById("name").value;
+let cls = document.getElementById("className").value;
+
+document.getElementById("student").innerText =
+"Name: " + name + " | Class: " + cls;
+
+document.getElementById("bgm").play().catch(()=>{});
+
+// voice
+setTimeout(()=>{
+speechSynthesis.speak(new SpeechSynthesisUtterance("Click the correct picture"));
+},500);
+
+loadQuestion();
+}
+
+function loadQuestion(){
+
+let q = questions[current];
+
+document.getElementById("question").innerText =
+"Match letter: " + q.letter;
+
+let shuffled = [...q.images].sort(()=>Math.random()-0.5);
+
+let html = "";
+shuffled.forEach(img=>{
+html += `<img src="${img.src}" onclick="checkAnswer('${img.name}')">`;
+});
+
+document.getElementById("options").innerHTML = html;
+}
+
+function checkAnswer(choice){
+
+let correct = questions[current].correct;
+
+if(choice === correct){
+document.getElementById("feedback").innerHTML = "👏";
+document.getElementById("clap").play().catch(()=>{});
+score++;
+} else {
+document.getElementById("feedback").innerHTML = "❌";
+document.getElementById("wrong").play().catch(()=>{});
+}
+
+setTimeout(()=>{
+document.getElementById("feedback").innerHTML="";
+current++;
+
+if(current < questions.length){
+loadQuestion();
+} else {
+endGame();
+}
+},1500);
+}
+
+function endGame(){
+document.getElementById("game").style.display="none";
+document.getElementById("scoreCard").style.display="block";
+
+document.getElementById("score").innerText =
+"Score: " + score + " / 4";
+}
+
+</script>
+
+</body>
+</html>
